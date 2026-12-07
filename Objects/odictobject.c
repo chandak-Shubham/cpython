@@ -1799,9 +1799,13 @@ odictiter_nextkey(odictiterobject *di)
         return NULL;
     }
     PyObject *res;
-    Py_BEGIN_CRITICAL_SECTION(di->di_odict);
+    // odictiter_nextkey_lock_held() may clear di->di_odict, so keep the
+    // OrderedDict alive until its critical section ends.
+    PyObject *od = Py_NewRef(di->di_odict);
+    Py_BEGIN_CRITICAL_SECTION(od);
     res = odictiter_nextkey_lock_held(di);
     Py_END_CRITICAL_SECTION();
+    Py_DECREF(od);
     return res;
 }
 

@@ -1,0 +1,2 @@
+Fix a use-after-free in the :term:`free-threaded build` when an iterator
+over an :class:`~collections.OrderedDict` held the last reference to it.

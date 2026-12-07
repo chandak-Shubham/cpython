@@ -977,6 +977,17 @@ class CPythonOrderedDictTests(OrderedDictTests,
                 del od['c']
         self.assertEqual(list(od), list('bdeaf'))
 
+    def test_iterator_holds_last_reference(self):
+        # gh-163208: the iterator can drop the last reference to the
+        # OrderedDict while the OrderedDict is locked by the iterator.
+        OrderedDict = self.OrderedDict
+        self.assertEqual(list(iter(OrderedDict({1: 2}))), [1])
+        self.assertEqual(list(reversed(OrderedDict({1: 2}))), [1])
+        self.assertEqual(list(iter(OrderedDict({1: 2}).keys())), [1])
+        self.assertEqual(list(iter(OrderedDict({1: 2}).values())), [2])
+        self.assertEqual(list(iter(OrderedDict({1: 2}).items())), [(1, 2)])
+        self.assertEqual(list(iter(OrderedDict())), [])
+
     def test_iterators_pickling(self):
         OrderedDict = self.OrderedDict
         pairs = [('c', 1), ('b', 2), ('a', 3), ('d', 4), ('e', 5), ('f', 6)]
